@@ -1,8 +1,8 @@
 <?php
-    $host = '127.0.0.1';
-    $dbname = 'ddc_inventory';
-    $username = 'root';
-    $password = 'Mysql200415';
+    $host = 'YOUR_HOST';
+    $dbname = 'YOUR_DATABASE';
+    $username = 'YOUR_USER';
+    $password = 'YOUR_PASSWORD';
 
     try{
         $conn = new PDO(
