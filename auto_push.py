@@ -1,21 +1,28 @@
 import subprocess
 
+def run_git(command):
+    result = subprocess.run(command)
+    return result.returncode == 0
+
+
 message = input("Commit message: ").strip()
 
 if not message:
     message = "Update"
 
-subprocess.run(["git", "add", "."])
+if (run_git(["git", "add", "."])):
+    
+    if(run_git(["git", "commit", "-m", message])):
 
-result = subprocess.run(["git", "commit", "-m", message])
+        if(run_git(["git", "push"])):
+            print("Done!")
+        else:
+            print("Failed to push")
 
-if result.returncode == 0:
-    subprocess.run(["git", "push"])
+    else:
+        print("Commit failed not pushing")
+
 else:
-    print("Commit failed, not pushing")
+    print("Add failed")
 
 
-
-
-
-print("Done!")
