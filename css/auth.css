@@ -14,7 +14,21 @@ body{
     min-height: 100vh;
 }
 
-.registration-form, .login-form{
+
+.login-form{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 430px;
+    background-color: #ffffff;
+    padding: 40px 35px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+.registration-form{
+    display: none;
+    flex-direction: column;
     width: 100%;
     max-width: 430px;
     background-color: #ffffff;

@@ -1,11 +1,11 @@
 <?php
-    session_start();
+session_start();
 
-    if(empty($_SESSION['csrf_token'])){
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    }
+// Generate CSRF token
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +17,7 @@
 <body>
     <div class ="login-form">
         <h2>Login</h2>
-        <form id="loginForm" action="actions/register-process.php" method="POST">
+        <form id="loginForm" action="actions/login-process.php" method="POST">
             <input
                 type="hidden"
                 name="csrf_token"
@@ -49,7 +49,7 @@
                 <label for="password">Password</label>
             </div>
 
-            <a href="">Don't have an account?</a>
+            <a  onclick="openRegister();">Don't have an account?</a>
             
             <button id="loginButton" type="submit">Login</button>
         </form>
@@ -81,7 +81,7 @@
                 <input
                     type="email"
                     name="email"
-                    id="email"
+                    id="registerEmail"
                     maxlength="255"
                     placeholder=" "
                     required
@@ -93,7 +93,7 @@
                 <input
                     type="password"
                     name="password"
-                    id="password"
+                    id="registerPassword"
                     maxlength="255"
                     placeholder=" "
                     required
@@ -113,12 +113,13 @@
                 <label for="confirm-password">Confirm Password</label>
             </div>
             
-            <a href="">Already have an account?</a>
+            <a onclick="openLogin();">Already have an account?</a>
             
             <button id="createButton" type="submit">Create</button>
 
         </form>
     </div>
     
+    <script src="register.js"></script>
 </body>
 </html>
