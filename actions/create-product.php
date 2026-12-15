@@ -6,6 +6,11 @@
     session_start();
     require_once __DIR__ . '/../includes/inv-database.php';
 
+    if (empty($_SESSION['user_id'])) {
+        header('Location: auth.php');
+        exit;
+    }
+
     if($_SERVER['REQUEST_METHOD'] !== 'POST'){
         http_response_code(405);
         exit("Method not allowed");
@@ -23,6 +28,7 @@
     $price = $_POST['price'] ?? '';
     $stock = $_POST['stock'] ?? '';
 
+    $userID = $_SESSION['user_id'];
 
     if($productName === '' || $price === '' || $stock === ''){
         http_response_code(400);
@@ -43,11 +49,11 @@
 
     try{
         $stmt = $conn->prepare('
-            INSERT INTO products (productName, price, stock)
-            VALUES (?, ?, ?)
+            INSERT INTO products (productName, price, stock, user_id)
+            VALUES (?, ?, ?, ?)
         ');
 
-        $stmt->execute([$productName, $price, $stock]);
+        $stmt->execute([$productName, $price, $stock, $userID]);
 
         header('Location: ../index.php');
         exit;

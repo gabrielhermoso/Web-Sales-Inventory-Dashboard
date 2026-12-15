@@ -5,24 +5,33 @@
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
+    if (empty($_SESSION['user_id'])) {
+        header('Location: auth.php');
+        exit;
+    }
+    $userID = $_SESSION['user_id'];
 
     require_once __DIR__ . '/includes/inv-database.php';
 
 
-    $stmt = $conn->query('SELECT * FROM products WHERE is_archived = 0');
+    $stmt = $conn->prepare('SELECT * FROM products WHERE is_archived = 0 and user_id=?');
+
+    $stmt->execute([$userID]);
 
     $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 
 
-    $statStmt = $conn->query('
+    $statStmt = $conn->prepare('
         SELECT 
             COUNT(*) AS total_products,
             COALESCE(SUM(stock), 0) AS total_stocks,
             COUNT(CASE WHEN stock <= 5 THEN 1 END) AS low_stocks
         FROM products
-        WHERE is_archived = 0
+        WHERE is_archived = 0 and user_id = ?
     '); 
+
+    $statStmt->execute([$userID]);
 
     $stats = $statStmt->fetch(PDO::FETCH_ASSOC);
 

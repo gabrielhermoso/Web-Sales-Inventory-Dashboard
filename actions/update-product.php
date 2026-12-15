@@ -16,6 +16,12 @@
         exit('Invalid CSRF token');
     }
 
+    if (empty($_SESSION['user_id'])) {
+        header('Location: auth.php');
+        exit;
+    }
+    $userID = $_SESSION['user_id'];
+
     $id = $_POST['id'] ?? null;
 
     $id = filter_var($id, FILTER_VALIDATE_INT);
@@ -63,8 +69,9 @@
                 price = ?,
                 stock =?
             WHERE id=?
+            AND user_id = ?
         ');
-        $stmt->execute([$productName, $price, $stock, $id]);
+        $stmt->execute([$productName, $price, $stock, $id, $userID]);
         header('Location: ../index.php');
         exit;
     }catch(PDOException $e){

@@ -16,6 +16,12 @@ if(
     exit;
 }
 
+if (empty($_SESSION['user_id'])) {
+    header('Location: auth.php');
+    exit;
+}
+
+$userID = $_SESSION['user_id'];
 
 $id = $_POST['id'] ?? null;
 
@@ -31,10 +37,11 @@ try{
         UPDATE products 
         SET is_archived = 1 
         WHERE id = ? 
-        AND is_archived = 0
+        AND is_archived = 0 
+        AND user_id = ?
     ');
 
-    $stmt->execute([$id]);
+    $stmt->execute([$id, $userID]);
 
     if ($stmt->rowCount() === 0) {
         http_response_code(404);
