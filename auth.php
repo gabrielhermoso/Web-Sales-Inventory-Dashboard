@@ -120,6 +120,6 @@ if (empty($_SESSION['csrf_token'])) {
         </form>
     </div>
     
-    <script src="register.js"></script>
+    <script src="js/register.js"></script>
 </body>
 </html>
