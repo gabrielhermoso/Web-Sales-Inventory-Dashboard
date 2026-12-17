@@ -1,5 +1,11 @@
 <?php
-session_start();
+require_once __DIR__ . "/includes/session.php";
+
+require_once __DIR__ . '/includes/flash.php';
+
+$flash = getFlash();
+
+
 
 // Generate CSRF token
 if (empty($_SESSION['csrf_token'])) {
@@ -17,6 +23,11 @@ if (empty($_SESSION['csrf_token'])) {
 <body>
     <div class ="login-form">
         <h2>Login</h2>
+        <?php if ($flash): ?>
+        <div class="alert <?= htmlspecialchars($flash['type']) ?>">
+            <?= htmlspecialchars($flash['message']) ?>
+        </div>
+<?php endif; ?>
         <form id="loginForm" action="actions/login-process.php" method="POST">
             <input
                 type="hidden"
@@ -36,6 +47,8 @@ if (empty($_SESSION['csrf_token'])) {
                 >
                 <label for="email">Email</label>
             </div>
+
+            <p><?= $message?></p>
 
             <div class="input-box">
                 <input

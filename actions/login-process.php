@@ -1,7 +1,10 @@
 <?php
-    session_start();
+    require_once __DIR__ . "/../includes/session.php";
+    require_once __DIR__ . '/../includes/flash.php';
 
     require_once __DIR__ . "/../includes/inv-database.php";
+
+   
 
     if($_SERVER['REQUEST_METHOD'] !== 'POST'){
         http_response_code(405);
@@ -28,7 +31,10 @@
     }
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        exit('Invalid email or password.');
+        setFlash('error', 'Invalid email or password.');
+
+        header('Location: ../auth.php');
+        exit;
     }
 
     try{
@@ -44,7 +50,10 @@
         $user = $stmt->fetch();
 
         if(!$user || !password_verify($password, $user['password'])){
-            exit("Invalid email or password.");
+            setFlash('error', 'Invalid email or password.');
+
+            header('Location: ../auth.php');
+            exit;
         }
 
         $_SESSION['user_id'] = $user['id'];
