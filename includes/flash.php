@@ -1,15 +1,14 @@
-
 <?php
 
-function setFlash($type, $message) {
-    $_SESSION['flash'] = [
+function setFlash($type, $message){
+    $_SESSION['flash'] =  [
         'type' => $type,
         'message' => $message
     ];
 }
 
-function getFlash() {
-    if (empty($_SESSION['flash'])) {
+function getFlash(){
+    if (empty($_SESSION['flash'])){
         return null;
     }
 
@@ -19,4 +18,5 @@ function getFlash() {
 
     return $flash;
 }
+
 ?>

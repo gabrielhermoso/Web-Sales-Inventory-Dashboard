@@ -27,7 +27,7 @@ body{
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
 }
 .registration-form{
-    display: none;
+    display: flex;
     flex-direction: column;
     width: 100%;
     max-width: 430px;
@@ -119,5 +119,19 @@ a:hover {
 #createButton:active, #loginButton:active{
     transform: scale(0.98);
 }
+/* ALERT MESSAGES */
+.alert {
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
 
+.alert.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
 
+.alert.success {
+    background-color: #dcfce7;
+    color: #166534;
+}

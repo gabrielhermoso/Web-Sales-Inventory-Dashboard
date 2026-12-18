@@ -20,20 +20,25 @@
         !hash_equals($_SESSION['csrf_token'], $csrfToken)
     ){
         http_response_code(403);
-        exit("Invalid csrf token.");
+
+        setFlash("error", "Invalid csrf token.");
+        header("Location: ../login.php");
+        exit;
+
     }
 
     $email = trim($_POST['email'] ?? '');
     $password = trim($_POST['password'] ?? '');
 
     if ($email === '' || $password === '') {
-        exit('Email and password are required.');
+        setFlash('error', 'Email and password are required.');
+        header('Location: ../login.php');
+        exit;
     }
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         setFlash('error', 'Invalid email or password.');
-
-        header('Location: ../auth.php');
+        header('Location: ../login.php');
         exit;
     }
 
@@ -52,7 +57,7 @@
         if(!$user || !password_verify($password, $user['password'])){
             setFlash('error', 'Invalid email or password.');
 
-            header('Location: ../auth.php');
+            header('Location: ../login.php');
             exit;
         }
 
@@ -63,6 +68,7 @@
         // GENERATE NEW CSRF TOKEN
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
+        setFlash('sucesss', 'Login Successfully.');
         header('Location: ../index.php');
         exit;
 

@@ -4,6 +4,9 @@ require_once __DIR__ . "/includes/session.php";
 require_once __DIR__ . '/includes/flash.php';
 
 $flash = getFlash();
+$oldInput = $_SESSION['old_input'] ?? [];
+
+unset($_SESSION['old_input']);
 
 
 
@@ -21,55 +24,13 @@ if (empty($_SESSION['csrf_token'])) {
     <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
-    <div class ="login-form">
-        <h2>Login</h2>
-        <?php if ($flash): ?>
-        <div class="alert <?= htmlspecialchars($flash['type']) ?>">
-            <?= htmlspecialchars($flash['message']) ?>
-        </div>
-<?php endif; ?>
-        <form id="loginForm" action="actions/login-process.php" method="POST">
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
-            >
-           
-
-            <div class="input-box">
-                <input
-                    type="email"
-                    name="email"
-                    id="email"
-                    maxlength="255"
-                    placeholder=" "
-                    required
-                >
-                <label for="email">Email</label>
-            </div>
-
-            <p><?= $message?></p>
-
-            <div class="input-box">
-                <input
-                    type="password"
-                    name="password"
-                    id="password"
-                    maxlength="255"
-                    placeholder=" "
-                    required
-                >
-                <label for="password">Password</label>
-            </div>
-
-            <a  onclick="openRegister();">Don't have an account?</a>
-            
-            <button id="loginButton" type="submit">Login</button>
-        </form>
-
-    </div>
-    <div class ="registration-form">
+     <div class ="registration-form">
         <h2>Create Account</h2>
+        <?php if ($flash): ?>
+            <div class="alert <?= htmlspecialchars($flash['type']) ?>">
+                <?= htmlspecialchars($flash['message']) ?>
+            </div>
+        <?php endif; ?>
 
         <form id="registrationForm" action="actions/register-process.php" method="POST">
 
@@ -85,6 +46,7 @@ if (empty($_SESSION['csrf_token'])) {
                     id="name"
                     maxlength="100"
                     placeholder=" "
+                    value="<?= htmlspecialchars($oldInput['name'] ?? '', ENT_QUOTES, 'UTF-8')  ?>"
                     required
                 >
                 <label for="name">Full name</label>
@@ -97,6 +59,7 @@ if (empty($_SESSION['csrf_token'])) {
                     id="registerEmail"
                     maxlength="255"
                     placeholder=" "
+                    value = "<?= htmlspecialchars($oldInput['email'] ?? '', ENT_QUOTES, 'UTF-8')?>"
                     required
                 >
                 <label for="email">Email</label>
@@ -109,6 +72,7 @@ if (empty($_SESSION['csrf_token'])) {
                     id="registerPassword"
                     maxlength="255"
                     placeholder=" "
+                    
                     required
                 >
                 <label for="password">Password</label>
@@ -126,13 +90,12 @@ if (empty($_SESSION['csrf_token'])) {
                 <label for="confirm-password">Confirm Password</label>
             </div>
             
-            <a onclick="openLogin();">Already have an account?</a>
-            
+            <a href="login.php">Already have an account?</a>
             <button id="createButton" type="submit">Create</button>
 
         </form>
     </div>
-    
+
     <script src="js/register.js"></script>
 </body>
 </html>

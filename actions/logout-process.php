@@ -34,6 +34,6 @@ if(ini_get('session.use_cookies')){
 }
 
 session_destroy();
-header('Location: ../auth.php');
+header('Location: ../login.php');
 exit;
 ?>
