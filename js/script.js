@@ -1,22 +1,3 @@
-const searchInput = document.getElementById('searchInput');
-const productRows = document.querySelectorAll('.product-rows');
-
-searchInput.addEventListener('input', (event)=>{
-    const searchValue = event.target.value.toLowerCase();
-
-    productRows.forEach((productRow) => {
-
-        const productName = productRow.cells[1].textContent.toLowerCase();
-
-        const matches = productName.includes(searchValue);
-
-        productRow.style.display = matches ? "" : "none";
-    })
-
-
-
-})
-
 
 const productModal = document.getElementById('overLay');
 function closeModal() {
@@ -59,3 +40,33 @@ function addProduct() {
 
     productModal.style.display = "flex";
 }
+
+const searchFilterForm = document.getElementById('searchFilterForm');
+const searchInput = document.getElementById('searchInput');
+const filterSelect = document.getElementById('filter');
+
+function applyFilters(){
+    const params = new URLSearchParams();
+
+    const searchValue = searchInput.value.trim();
+    const filterValue = filterSelect.value;
+    if(searchValue !== ''){
+        params.set('search', searchValue);
+    }
+    if(filterValue !== ''){
+        params.set('filter', filterValue);
+    }
+
+    const query = params.toString();
+
+    window.location.href = query ? `index.php?${query}` : 'index.php';
+
+
+}
+
+searchFilterForm.addEventListener('submit', function(event){
+    event.preventDefault();
+    applyFilters();
+});
+
+filterSelect.addEventListener('change', applyFilters);

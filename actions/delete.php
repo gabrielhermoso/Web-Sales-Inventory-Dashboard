@@ -17,7 +17,7 @@ if(
 }
 
 if (empty($_SESSION['user_id'])) {
-    header('Location: auth.php');
+    header('Location: login.php');
     exit;
 }
 

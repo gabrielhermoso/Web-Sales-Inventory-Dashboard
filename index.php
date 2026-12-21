@@ -1,24 +1,43 @@
     <?php
 
     require_once __DIR__ . "/includes/session.php";
-    
+    require_once __DIR__ . '/includes/inv-database.php';
 
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
     if (empty($_SESSION['user_id'])) {
-        header('Location: auth.php');
+        header('Location: login.php');
         exit;
     }
     $userID = $_SESSION['user_id'];
 
-    require_once __DIR__ . '/includes/inv-database.php';
+    
 
+    $filtered = $_GET['filter'] ?? '';
+    $search = trim($_GET['search'] ?? '');
 
-    $stmt = $conn->prepare('SELECT * FROM products WHERE is_archived = 0 and user_id=?');
+    $sql = 'SELECT * FROM products WHERE is_archived = 0 AND user_id=?';
 
-    $stmt->execute([$userID]);
+    $params = [$userID];
+    if($filtered === 'low_stock_product'){
+        $sql .= " AND stock > 0 AND stock <=5";
+    }
+    elseif($filtered === 'in_stock'){
+        $sql .= " AND stock > 5";
+    }
+    elseif($filtered === 'out_of_stock'){
+        $sql .= " AND stock = 0";
+    }
 
+    if($search !== ''){
+        $sql .= " AND productName LIKE ?";
+        $params[] = '%' . $search . '%';
+    }
+
+    $stmt = $conn->prepare($sql);
+    $stmt->execute($params);
+    
     $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 
@@ -35,6 +54,10 @@
     $statStmt->execute([$userID]);
 
     $stats = $statStmt->fetch(PDO::FETCH_ASSOC);
+
+
+    
+
 
 
     
@@ -104,26 +127,50 @@
 
                     </div>
 
-                    
-                    <div class="input">
-                        <input
-                            type="text"
-                            id="searchInput"
-                            class="search-input"
-                            placeholder="Search products..."
-                        >
+                    <div class="search">
+                        <form method="GET" action="index.php" id="searchFilterForm">
+
+                            <input
+                                type="text"
+                                name="search"
+                                id="searchInput"
+                                class="search-input"
+                                placeholder="Search products..."
+                                value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
+                            >
+
+                            <select name="filter" class="filter" id="filter">
+                                <option value="">All</option>
+
+                                <option value="low_stock_product"
+                                    <?= $filtered === 'low_stock_product' ? 'selected' : '' ?>>
+                                    Low stock
+                                </option>
+
+                                <option value="in_stock"
+                                    <?= $filtered === 'in_stock' ? 'selected' : '' ?>>
+                                    In stock
+                                </option>
+
+                                <option value="out_of_stock"
+                                    <?= $filtered === 'out_of_stock' ? 'selected' : '' ?>>
+                                    Out of stock
+                                </option>
+                            </select>
+
+                            <button type="submit">Search</button>
+
+                        </form>
                     </div>
-                    
 
                     <table class="product-table">
                         <thead>
                             <tr>
-                                <th>ID</th>
+                        
                                 <th>Product Name</th>
                                 <th>Price</th>
                                 <th>Stock</th>
-                                <th>Created At</th>
-                                <th>Updated At</th>
+                                <th>Status</th>
                                 <th>Action</th>
                             </tr>
                             
@@ -133,12 +180,19 @@
 
                                 <?php foreach ($products as $product): ?>
                                     <tr class = "product-rows">
-                                        <td><?= htmlspecialchars((string)$product['id']) ?></td>
+                
                                         <td><?= htmlspecialchars($product['productName']) ?></td>
                                         <td>₱<?= number_format((float)$product['price'], 2) ?></td>
                                         <td><?= htmlspecialchars((string)$product['stock']) ?></td>
-                                        <td><?= htmlspecialchars($product['created_at']) ?></td>
-                                        <td><?= htmlspecialchars($product['updated_at']) ?></td>
+                                        <td>
+                                            <?php if ($product['stock'] === 0): ?>
+                                                <span class="status out-of-stock">Out of Stock</span>
+                                            <?php elseif ($product['stock'] <= 5): ?>
+                                                <span class="status low-stock">Low Stock</span>
+                                            <?php else: ?>
+                                                <span class="status in-stock">In stock</span>
+                                            <?php endif ?>
+                                        </td>
                                         <td>
                                             <div class="actions">
                                                 <button
