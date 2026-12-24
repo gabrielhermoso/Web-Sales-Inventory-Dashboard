@@ -15,7 +15,7 @@
     gap: 6px;
     padding: 20px 14px;
     background: #ffffff;
-    border-right: #e5e7eb;
+    border-right: 1px solid #e5e7eb;
 }
 .sidebar-brand {
     display: flex;

@@ -10,6 +10,7 @@
         header('Location: login.php');
         exit;
     }
+
     $userID = $_SESSION['user_id'];
 
     
@@ -17,23 +18,55 @@
     $filtered = $_GET['filter'] ?? '';
     $search = trim($_GET['search'] ?? '');
 
-    $sql = 'SELECT * FROM products WHERE is_archived = 0 AND user_id=?';
+    $limit = 10;
+
+    $page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
+    
+    if($page < 1){
+        $page = 1;
+    }
+
+    $where = "WHERE is_archived = 0 AND user_id = ?";
 
     $params = [$userID];
+
     if($filtered === 'low_stock_product'){
-        $sql .= " AND stock > 0 AND stock <=5";
+        $where .= " AND stock > 0 AND stock <= 5";
+    }else if($filtered === 'in_stock'){
+        $where .= " AND stock > 5";
+    }else if($filtered === 'out_of_stock'){
+        $where .= " AND stock === 0";
     }
-    elseif($filtered === 'in_stock'){
-        $sql .= " AND stock > 5";
-    }
-    elseif($filtered === 'out_of_stock'){
-        $sql .= " AND stock = 0";
-    }
+    
 
     if($search !== ''){
-        $sql .= " AND productName LIKE ?";
+        $where .= " AND productName LIKE ?";
         $params[] = '%' . $search . '%';
     }
+
+    $countStmt = $conn->prepare("
+        SELECT COUNT(*)
+        FROM products
+        $where
+    ");
+
+    $countStmt->execute($params);
+    $totalProducts = (int) $countStmt->fetchColumn();
+    $totalPages = (int) ceil($totalProducts / $limit);
+
+    if($totalPages > 0 && $page > $totalPages){
+        $page = $totalPages;
+    }
+
+    $offset = ($page - 1) * $limit;
+
+    $sql = "
+        SELECT * FROM
+        products $where
+        ORDER BY id DESC
+        LIMIT $limit OFFSET $offset
+    ";
+    
 
     $stmt = $conn->prepare($sql);
     $stmt->execute($params);
@@ -185,9 +218,10 @@
                                         <td>₱<?= number_format((float)$product['price'], 2) ?></td>
                                         <td><?= htmlspecialchars((string)$product['stock']) ?></td>
                                         <td>
-                                            <?php if ($product['stock'] === 0): ?>
+                                            <?php $stock = (int) $product['stock']?>
+                                            <?php if ($stock === 0): ?>
                                                 <span class="status out-of-stock">Out of Stock</span>
-                                            <?php elseif ($product['stock'] <= 5): ?>
+                                            <?php elseif ($stock <= 5): ?>
                                                 <span class="status low-stock">Low Stock</span>
                                             <?php else: ?>
                                                 <span class="status in-stock">In stock</span>
@@ -232,14 +266,39 @@
                             <?php else: ?>
 
                             <tr>
-                                <td colspan="7">No products found.</td>
+                                <td colspan="5">No products found.</td>
                             </tr>
 
                             <?php endif; ?>
                         </tbody>
                     </table>
 
+                    <div class="pagination">
 
+                        <?php if ($page > 1): ?>
+                            <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>&filter=<?= urlencode($filtered) ?>">
+                                Previous
+                            </a>
+                        <?php endif; ?>
+
+                        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+
+                            <a
+                                href="?page=<?= $i ?>&search=<?= urlencode($search) ?>&filter=<?= urlencode($filtered) ?>"
+                                class="<?= $page === $i ? 'active' : '' ?>"
+                            >
+                                <?= $i ?>
+                            </a>
+
+                        <?php endfor; ?>
+
+                        <?php if ($page < $totalPages): ?>
+                            <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>&filter=<?= urlencode($filtered) ?>">
+                                Next
+                            </a>
+                        <?php endif; ?>
+
+                    </div>
                     <div id="overLay" class="over-lay">
                         <div class="product-modal">
                             <span id="closeProduct" onclick="closeModal()">&times</span>
