@@ -70,3 +70,32 @@ searchFilterForm.addEventListener('submit', function(event){
 });
 
 filterSelect.addEventListener('change', applyFilters);
+
+
+
+if (openModalAfterRedirect) {
+    addProduct()
+}
+if (openEditModalAfterRedirect) {
+    document.getElementById('addProduct').style.display = "none";
+    document.getElementById('updateProduct').style.display = "flex";
+
+    document.getElementById('modalTitle').textContent = "Edit Product";
+
+    document.getElementById('productId').value = oldEditProduct.id;
+    document.getElementById('productName').value = oldEditProduct.productname;
+    document.getElementById('price').value = oldEditProduct.price;
+    document.getElementById('stock').value = oldEditProduct.stock;
+
+    document.getElementById('productForm').action = 'actions/update-product.php';
+
+    productModal.style.display = "flex";
+}
+
+const flashMessage = document.getElementById('flashMessage');
+
+if (flashMessage) {
+    setTimeout(() => {
+        flashMessage.style.display = "none";
+    }, 2000);
+}

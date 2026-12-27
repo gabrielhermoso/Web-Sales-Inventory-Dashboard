@@ -1,0 +1,16 @@
+/* ALERT MESSAGES */
+.alert {
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+.alert.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.alert.success {
+    background-color: #dcfce7;
+    color: #166534;
+}

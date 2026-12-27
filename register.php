@@ -22,6 +22,7 @@ if (empty($_SESSION['csrf_token'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Account</title>
     <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/flash.css">
 </head>
 <body>
      <div class ="registration-form">

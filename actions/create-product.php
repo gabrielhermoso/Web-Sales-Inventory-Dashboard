@@ -1,10 +1,9 @@
 <?php
 
-    ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
-    session_start();
+    
+    require_once __DIR__ . '/../includes/session.php';
     require_once __DIR__ . '/../includes/inv-database.php';
+    require_once __DIR__ . '/../includes/flash.php';
 
     if (empty($_SESSION['user_id'])) {
         header('Location: login.php');
@@ -13,7 +12,9 @@
 
     if($_SERVER['REQUEST_METHOD'] !== 'POST'){
         http_response_code(405);
-        exit("Method not allowed");
+        setFlash("error", "Method not allowed");
+        header("Location: ../index.php");
+        exit;
     }
 
     if(
@@ -24,6 +25,7 @@
         exit('Invalid csrf token');
     }
 
+
     $productName = trim($_POST['productname'] ?? '');
     $price = $_POST['price'] ?? '';
     $stock = $_POST['stock'] ?? '';
@@ -32,36 +34,65 @@
 
     if($productName === '' || $price === '' || $stock === ''){
         http_response_code(400);
-        exit("All fields are required");
+        setFlash("error", "All fields are required!");
+        $_SESSION['open_modal'] = true;
+        header('Location: ../index.php');
+        exit;
+        
     }
 
-    if(!is_numeric($price)|| (float)$price < 0){
+    if(!is_numeric($price)|| (float)$price < 1){
         http_response_code(400);
-        exit("Invalid price");
+        setFlash("error", "Invalid price!");
+        $_SESSION['open_modal'] = true;
+        header('Location: ../index.php');
+        exit;
     }
 
     $stock = filter_var($stock, FILTER_VALIDATE_INT);
     
     if($stock === false || $stock < 0){
         http_response_code(400);
-        exit("Invalid stock quantity");
-    }
-
-    try{
-        $stmt = $conn->prepare('
-            INSERT INTO products (productName, price, stock, user_id)
-            VALUES (?, ?, ?, ?)
-        ');
-
-        $stmt->execute([$productName, $price, $stock, $userID]);
-
+        setFlash("error", "Invalid stock quantity!");
+        $_SESSION['open_modal'] = true;
         header('Location: ../index.php');
         exit;
-    }catch(PDOException $e){
-        error_log($e->getMessage());
-        http_response_code(500);
-        exit("Unable to add product");
     }
 
+    $lowerProductName = strtolower($productName);
+    $checkStmt = $conn->prepare("SELECT id FROM products WHERE LOWER(productName) = ? AND user_id=?");
+    $checkStmt->execute([$lowerProductName, $userID]);
+    if($checkStmt->fetch()){
+        http_response_code(400);
+        
+        setFlash("error", "Productname already exist!");
+        $_SESSION['open_modal'] = true;
+        header("Location: ../index.php");
+        exit;
+    }else{
+        try{
+            $stmt = $conn->prepare('
+                INSERT INTO products (productName, price, stock, user_id)
+                VALUES (?, ?, ?, ?)
+            ');
+
+            $stmt->execute([$productName, $price, $stock, $userID]);
+            http_response_code(201);
+            setFlash("success", "Product added successfully!");
+            $_SESSION['open_modal'] = true;
+            header('Location: ../index.php');
+            exit;
+        }catch(PDOException $e){
+            error_log($e->getMessage());
+            http_response_code(500);
+            setFlash("error", "Unable to add product!");
+            $_SESSION['open_modal'] = true;
+            header('Location: ../index.php');
+            exit;
+        }
+
+    }
+
+    
 
 ?>

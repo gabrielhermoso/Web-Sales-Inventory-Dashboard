@@ -1,6 +1,6 @@
 <?php
-    session_start();
-
+    require_once __DIR__ . '/../includes/session.php';
+    require_once __DIR__ . '/../includes/flash.php';
     require_once __DIR__ . '/../includes/inv-database.php';
 
     if($_SERVER['REQUEST_METHOD'] !== 'POST'){
@@ -34,6 +34,13 @@
     $price = $_POST['price'] ?? null;
     $stock = $_POST['stock'] ?? null;
 
+    $oldEditProduct = [
+        'id' => $id,
+        'productname' => $productName,
+        'price' => $price,
+        'stock' => $stock
+    ];
+
     if (
         !is_string($productName) ||
         trim($productName) === '' ||
@@ -41,21 +48,34 @@
         $stock === null || $stock === ''
     ) {
         http_response_code(400);
-        exit('All fields are required');
+        $_SESSION['old_edit_product'] = $oldEditProduct;
+        $_SESSION['open_edit_modal'] = true;
+        setFlash("error", "All fields are required!");
+        header("Location: ../index.php");
+        exit;
     }
     $productName = trim($productName);
 
 
-    if (!is_numeric($price) || $price < 0) {
+    if (!is_numeric($price) || $price < 1) {
         http_response_code(400);
-        exit('Invalid price');
+        $_SESSION['old_edit_product'] = $oldEditProduct;
+        $_SESSION['open_edit_modal'] = true;
+        setFlash("error", "Invalid price!");
+        header("Location: ../index.php");
+        exit;
     }
 
     $stock = filter_var($stock, FILTER_VALIDATE_INT);
 
     if ($stock === false || $stock < 0) {
         http_response_code(400);
-        exit('Invalid stock');
+        $_SESSION['old_edit_product'] = $oldEditProduct;
+        $_SESSION['open_edit_modal'] = true;
+        setFlash("error", "Invalid stock!");
+        header("Location: ../index.php");
+        exit;
+        
     }
 
    
@@ -77,7 +97,11 @@
     }catch(PDOException $e){
         error_log($e->getMessage());
         http_response_code(500);
-        exit("Unable to update product");
+        $_SESSION['old_edit_product'] = $oldEditProduct;
+        $_SESSION['open_edit_modal'] = true;
+        setFlash("error", "Unable to update product!");
+        header("Location: ../index.php");
+        exit;
     }
 
 ?>

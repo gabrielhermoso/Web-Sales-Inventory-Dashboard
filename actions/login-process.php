@@ -67,8 +67,6 @@
 
         // GENERATE NEW CSRF TOKEN
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-
-        setFlash('sucesss', 'Login Successfully.');
         header('Location: ../index.php');
         exit;
 

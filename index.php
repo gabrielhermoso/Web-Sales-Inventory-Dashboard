@@ -1,7 +1,10 @@
     <?php
 
-    require_once __DIR__ . "/includes/session.php";
+    require_once __DIR__ . '/includes/session.php';
     require_once __DIR__ . '/includes/inv-database.php';
+    require_once __DIR__ . '/includes/flash.php';
+
+    $flash = getFlash();
 
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -12,8 +15,6 @@
     }
 
     $userID = $_SESSION['user_id'];
-
-    
 
     $filtered = $_GET['filter'] ?? '';
     $search = trim($_GET['search'] ?? '');
@@ -94,7 +95,14 @@
 
 
     
+    $openModal = $_SESSION['open_modal'] ?? false;
+    unset($_SESSION['open_modal']);
 
+    $openEditModal = $_SESSION['open_edit_modal'] ?? false;
+    $oldEditProduct = $_SESSION['old_edit_product'] ?? [];
+
+    unset($_SESSION['open_edit_modal']);
+    unset($_SESSION['old_edit_product']);
 
 
     ?>
@@ -108,6 +116,7 @@
         <title>DDC Inventory</title>
         <link rel="stylesheet" href="css/style.css">
         <link rel="stylesheet" href="css/sidebar.css">
+        <link rel="stylesheet" href="css/flash.css">
     </head>
     <body>
 
@@ -138,7 +147,7 @@
                 <div class="container">
                     <header>
                         <h1>DCC Inventory</h1>
-                        <button class="add-btn" onclick ="openModal(); addProduct()">+ Add Product</button>
+                        <button class="add-btn" onclick ="openModal(); addProduct();">+ Add Product</button>
                     </header>
 
                     <div class="dashboard-cards">
@@ -275,35 +284,45 @@
 
                     <div class="pagination">
 
-                        <?php if ($page > 1): ?>
-                            <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>&filter=<?= urlencode($filtered) ?>">
-                                Previous
+                        <?php if($page > 1):?>
+                            <a 
+                                href="?page=<?= $page - 1?>&search=<?= urlencode($search)?>&filter=<?= urlencode($filtered) ?>"
+                                class = "pagination-action"
+                            >
+                               <span><</span>Previous
                             </a>
                         <?php endif; ?>
 
-                        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-
-                            <a
-                                href="?page=<?= $i ?>&search=<?= urlencode($search) ?>&filter=<?= urlencode($filtered) ?>"
+                        <?php for ($i=1; $i <= $totalPages; $i++): ?>
+                            <a 
+                                href="?page=<?= $i ?>&search=<?= urlencode($search) ?>&filter=<?= urlencode($filtered)?>"
                                 class="<?= $page === $i ? 'active' : '' ?>"
+                                id="pageNumber"
                             >
                                 <?= $i ?>
                             </a>
-
                         <?php endfor; ?>
 
-                        <?php if ($page < $totalPages): ?>
-                            <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>&filter=<?= urlencode($filtered) ?>">
-                                Next
+                        <?php if($page < $totalPages): ?>
+                            <a 
+                                href="?page=<?= $page + 1 ?>&search=<?= urlencode($search)?>&filter=<?= urlencode($filtered) ?>"
+                                class = "pagination-action"
+                            >
+                                Next<span>></span>
                             </a>
                         <?php endif; ?>
-
                     </div>
                     <div id="overLay" class="over-lay">
                         <div class="product-modal">
                             <span id="closeProduct" onclick="closeModal()">&times</span>
                             <h2 id="modalTitle">Add Product</h2>
-                            
+                            <div id ="flashMessage">
+                                <?php if ($flash): ?>
+                                    <div class="alert <?= htmlspecialchars($flash['type']) ?>">
+                                        <?= htmlspecialchars($flash['message']) ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
                             <form class="product-form" id ="productForm" action="" method="POST">
                                 <input
                                     type="hidden"
@@ -341,6 +360,14 @@
             </main>
 
         </div>
+
+        <script>
+            const openModalAfterRedirect = <?= json_encode($openModal ?? false) ?>;
+            const openEditModalAfterRedirect = <?= json_encode($openEditModal) ?>;
+            const oldEditProduct = <?= json_encode($oldEditProduct) ?>;
+
+            
+        </script>
         
         <script src="js/script.js"></script>
         
