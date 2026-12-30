@@ -264,7 +264,7 @@ select option:hover{
     margin:  20px 0;
 }
 
-#pageNumber{
+.pagination button{
     padding: 8px 12px;
     text-decoration: none;
     color: #1E293B;
@@ -290,8 +290,8 @@ select option:hover{
     color: #1E293B;
     
 }
-#pageNumber:hover,
-#pageNumber.active {
+.pagination button:hover,
+.pagination button.active {
     background-color: #EAB308;
     color: #111827;
     border-color: #EAB308;

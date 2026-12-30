@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DCC Inventory</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/sidebar.css">
+<link rel="stylesheet" href="css/flash.css">
+</head>
+<body>
+<div class="app-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><span class="brand-mark">D</span><span>DCC</span></div>
+<nav class="sidebar-nav"><a href="index.html" class="active">Products</a></nav>
+<div class="logout-form"><button type="button" id="logout" class="logout-btn">Logout</button></div>
+</aside>
+<main class="main-content"><div class="container">
+<header><h1>DCC Inventory</h1><button class="add-btn" id="addButton">+ Add Product</button></header>
+<div class="dashboard-cards">
+<div class="stat-card"><h3><img src="icons/box.png" alt="">Total Products</h3><p id="totalProducts">0</p></div>
+<div class="stat-card"><h3><img src="icons/product.png" alt="">Total Stock</h3><p id="totalStocks">0</p></div>
+<div class="stat-card"><h3><img src="icons/warning.png" alt="">Low Stock</h3><p id="lowStocks">0</p></div>
+</div>
+<div class="search"><form id="searchFilterForm">
+<input type="text" id="searchInput" class="search-input" placeholder="Search products...">
+<select class="filter" id="filter"><option value="">All</option><option value="low_stock_product">Low stock</option><option value="in_stock">In stock</option><option value="out_of_stock">Out of stock</option></select>
+<button type="submit">Search</button>
+</form></div>
+<table class="product-table">
+<thead><tr><th>Product Name</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div class="pagination" id="pagination"></div>
+<div id="overLay" class="over-lay"><div class="product-modal">
+<span id="closeProduct">&times;</span>
+<h2 id="modalTitle">Add Product</h2>
+<div id="message"></div>
+<form class="product-form" id="productForm">
+<div class="input-box"><input type="text" name="productname" id="productname" placeholder=" " required><label for="productname">Product Name</label></div>
+<div class="input-box"><input type="number" name="price" id="price" placeholder=" " step="0.01" min="1" required><label for="price">Price</label></div>
+<div class="input-box"><input type="number" name="stock" id="stock" placeholder=" " min="0" required><label for="stock">Stock</label></div>
+<button type="submit" id="save">Add Product</button>
+</form>
+</div></div>
+</div></main>
+</div>
+<script src="js/api.js"></script>
+<script src="js/products.js"></script>
+</body>
+</html>
