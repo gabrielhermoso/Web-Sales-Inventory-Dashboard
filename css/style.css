@@ -442,3 +442,17 @@ select option:hover{
         max-width: 100%;
     }
 }
+
+
+/* Rounded background behind each stat card icon */
+.stat-card h3 { gap: 12px; }
+.stat-card img { box-sizing: content-box; padding: 11px; border-radius: 12px; background-color: #fde68a; }
+.stat-card:nth-child(2) img { background-color: #bfdbfe; }
+.stat-card:nth-child(3) img { background-color: #bbf7d0; }
+.stat-card:nth-child(4) img { background-color: #fecaca; }
+
+/* Edit and Delete icon buttons (colored so white icons show) */
+.product-table tbody td .icon-button { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 8px; border: none; border-radius: 8px; color: #ffffff; cursor: pointer; }
+.product-table tbody td .icon-button.edit { background-color: #2563eb; }
+.product-table tbody td .icon-button.delete { background-color: #dc2626; }
+.icon-button img { width: 18px; height: 18px; }

@@ -1,27 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DCC Login</title>
-<link rel="stylesheet" href="css/auth.css">
-<link rel="stylesheet" href="css/flash.css">
-</head>
-<body>
-<div class="login-form">
-<h2 id="title">Login</h2>
-<div id="message"></div>
-<form id="authForm">
-<div class="input-box register-only" hidden><input type="text" name="name" id="name" placeholder=" " maxlength="100"><label for="name">Full name</label></div>
-<div class="input-box"><input type="email" name="email" id="email" placeholder=" " required><label for="email">Email</label></div>
-<div class="input-box"><input type="password" name="password" id="password" placeholder=" " required><label for="password">Password</label></div>
-<div class="input-box register-only" hidden><input type="password" name="confirm" id="confirm" placeholder=" " ><label for="confirm">Confirm password</label></div>
-<a href="#" id="switch">Don't have an account?</a>
-<button id="submit" type="submit">Login</button>
-</form>
-</div>
-<style>[hidden]{display:none!important}#submit{cursor:pointer}</style>
-<script src="js/api.js"></script>
-<script src="js/auth.js"></script>
-</body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>DCC Login</title>
+        <link rel="stylesheet" href="css/auth.css" />
+        <link rel="stylesheet" href="css/flash.css" />
+    </head>
+    <body>
+        <div class="login-form">
+            <h2 id="title">Login</h2>
+            <div id="message"></div>
+            <form id="authForm">
+                <div class="input-box register-only" hidden>
+                    <input
+                        type="text"
+                        name="name"
+                        id="name"
+                        placeholder=" "
+                        maxlength="100"
+                    /><label for="name">Full name</label>
+                </div>
+                <div class="input-box">
+                    <input type="email" name="email" id="email" placeholder=" " required /><label
+                        for="email"
+                        >Email</label
+                    >
+                </div>
+                <div class="input-box">
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder=" "
+                        required
+                    /><label for="password">Password</label>
+                </div>
+                <div class="input-box register-only" hidden>
+                    <input type="password" name="confirm" id="confirm" placeholder=" " /><label
+                        for="confirm"
+                        >Confirm password</label
+                    >
+                </div>
+                <a href="#" id="switch">Don't have an account?</a>
+                <button id="submit" type="submit">Login</button>
+            </form>
+        </div>
+        <style>
+            [hidden] {
+                display: none !important;
+            }
+            #submit {
+                cursor: pointer;
+            }
+        </style>
+        <script src="js/api.js"></script>
+        <script src="js/auth.js"></script>
+    </body>
 </html>

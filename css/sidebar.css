@@ -117,3 +117,9 @@
         width: auto;
     }
 }
+/* Light sidebar */
+.sidebar { background-color: #ffffff; color: #1e293b; border-right: 1px solid #e2e8f0; }
+.sidebar-brand { color: #1e293b; }
+.sidebar-nav a, .logout-btn { color: #475569; }
+.sidebar-nav a:hover, .logout-btn:hover { background-color: #f1f5f9; color: #111827; }
+.sidebar-nav a.active { background-color: #fef3c7; color: #92400e; }

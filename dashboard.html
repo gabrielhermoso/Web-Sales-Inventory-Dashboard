@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>DCC Dashboard</title>
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/sidebar.css" />
+        <link rel="stylesheet" href="css/flash.css" />
+        <link rel="stylesheet" href="css/dashboard.css" />
+    </head>
+    <body>
+        <div class="app-layout">
+            <aside class="sidebar">
+                <div class="sidebar-brand"><span class="brand-mark">D</span><span>DCC</span></div>
+                <nav class="sidebar-nav">
+                    <a href="dashboard.html" class="active">Dashboard</a>
+                    <a href="index.html">Products</a>
+                </nav>
+                <div class="logout-form">
+                    <button type="button" id="logout" class="logout-btn">Logout</button>
+                </div>
+            </aside>
+            <main class="main-content">
+            <div class="dashboard">
+                <header>
+                    <div>
+                        <h1 id="greeting">Dashboard</h1>
+                        <p class="subtitle">Your inventory at a glance</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-cards">
+                    <div class="stat-card">
+                        <h3><img src="icons/box.png" alt="" />Total products</h3>
+                        <p id="totalProducts">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3><img src="icons/product.png" alt="" />Units in stock</h3>
+                        <p id="totalStocks">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3><img src="icons/box.png" alt="" />Inventory value</h3>
+                        <p id="totalValue">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3><img src="icons/warning.png" alt="" />Needs restocking</h3>
+                        <p id="lowStocks">0</p>
+                    </div>
+                </div>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h2>Restock these first</h2>
+                        <a href="index.html">Manage products</a>
+                    </div>
+                    <table class="product-table">
+                        <thead>
+                            <tr><th>Product Name</th><th>Stock</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="rows"></tbody>
+                    </table>
+                </section>
+            </div>
+        </main>
+        </div>
+        <script src="js/api.js"></script>
+        <script src="js/dashboard.js"></script>
+    </body>
+</html>
