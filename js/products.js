@@ -1,5 +1,7 @@
 // The products page: load, show, add, edit and delete products.
 
+
+
 let currentPage = 1;
 let editingId = null; // null means we are adding a new product
 
@@ -30,6 +32,7 @@ async function loadProducts() {
     }
 }
 
+
 // ---------- 2. Show the data on the page ----------
 
 function showStats(stats) {
@@ -43,7 +46,7 @@ function showProducts(products) {
     tableBody.innerHTML = '';
 
     if (products.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="5">No products found.</td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="6">No products found.</td></tr>';
         return;
     }
 
@@ -59,6 +62,7 @@ function createRow(product) {
     row.appendChild(createCell('₱' + Number(product.price).toFixed(2)));
     row.appendChild(createCell(product.stock));
     row.appendChild(createStatusCell(Number(product.stock)));
+    row.appendChild(createCell(product.category_name || '-'));
     row.appendChild(createActionCell(product));
 
     return row;
@@ -163,6 +167,7 @@ function openEditForm(product) {
     form.elements.price.value = product.price;
     form.elements.stock.value = product.stock;
     openForm('Edit Product', 'Update Product');
+    form.elements.category_id.value = product.category_id ?? '';
 }
 
 function closeForm() {
@@ -220,11 +225,30 @@ function searchProducts(event) {
     goToPage(1);
 }
 
+async function loadCategories(){
+    try{
+        const data = await api('api/categories.php');
+
+        const select = getElement('category');
+
+        for (const category of data.categories){
+            const option = document.createElement('option');
+            option.value = category.id;
+            option.textContent = category.category_name;
+
+            select.appendChild(option);
+        }
+    }catch(error){
+        alert(error.message);
+    }
+}
+
 async function start() {
     const loggedIn = await startSession();
 
     if (loggedIn) {
         loadProducts();
+        loadCategories();
     } else {
         location.replace('login.html');
     }

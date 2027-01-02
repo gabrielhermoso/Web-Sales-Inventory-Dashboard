@@ -11,7 +11,7 @@ $id = (int) ($_GET['id'] ?? 0);
 
 // ---------- Build the WHERE part of the list query ----------
 function buildFilter($userID) {
-    $where = 'WHERE is_archived = 0 AND user_id = ?';
+    $where = 'WHERE p.is_archived = 0 AND p.user_id = ?';
     $values = [$userID];
 
     $filter = $_GET['filter'] ?? '';
@@ -51,7 +51,7 @@ function listProducts($conn, $userID) {
     [$where, $values] = buildFilter($userID);
     $perPage = 10;
 
-    $stmt = $conn->prepare("SELECT COUNT(*) FROM products $where");
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM products p $where");
     $stmt->execute($values);
     $totalPages = max(1, (int) ceil($stmt->fetchColumn() / $perPage));
 
@@ -60,8 +60,11 @@ function listProducts($conn, $userID) {
     $offset = ($page - 1) * $perPage;
 
     $stmt = $conn->prepare(
-        "SELECT id, productName, price, stock
-         FROM products $where
+        "SELECT p.id, p.productName, p.price, p.stock, p.category_id, c.category_name
+         FROM products p
+         LEFT JOIN categories c 
+         ON p.category_id = c.id
+         $where
          ORDER BY id DESC
          LIMIT $perPage OFFSET $offset"
     );
@@ -80,6 +83,7 @@ function getValidProduct() {
     $name = input('productname');
     $price = input('price');
     $stock = filter_var(input('stock'), FILTER_VALIDATE_INT);
+    $categoryID = input('category_id') ?: null;
 
     if ($name === '') {
         respond(['error' => 'Product name is required.'], 422);
@@ -91,7 +95,7 @@ function getValidProduct() {
         respond(['error' => 'Invalid stock.'], 422);
     }
 
-    return [$name, $price, $stock];
+    return [$name, $price, $stock,$categoryID];
 }
 
 // Stop if another product already has this name
@@ -109,26 +113,26 @@ function checkDuplicateName($conn, $userID, $name, $ignoreID) {
 
 // ---------- POST: add ----------
 function addProduct($conn, $userID) {
-    [$name, $price, $stock] = getValidProduct();
+    [$name, $price, $stock, $categoryID] = getValidProduct();
     checkDuplicateName($conn, $userID, $name, 0);
 
     $stmt = $conn->prepare(
-        'INSERT INTO products (productName, price, stock, user_id) VALUES (?, ?, ?, ?)'
+        'INSERT INTO products (productName, price, stock, category_id, user_id) VALUES (?, ?, ?, ?, ?)'
     );
-    $stmt->execute([$name, $price, $stock, $userID]);
+    $stmt->execute([$name, $price, $stock, $categoryID ,$userID]);
     respond(['ok' => true], 201);
 }
 
 // ---------- PUT: edit ----------
 function updateProduct($conn, $userID, $id) {
-    [$name, $price, $stock] = getValidProduct();
+    [$name, $price, $stock, $categoryID] = getValidProduct();
     checkDuplicateName($conn, $userID, $name, $id);
 
     $stmt = $conn->prepare(
-        'UPDATE products SET productName = ?, price = ?, stock = ?
+        'UPDATE products SET productName = ?, price = ?, stock = ?, category_id = ? 
          WHERE id = ? AND user_id = ? AND is_archived = 0'
     );
-    $stmt->execute([$name, $price, $stock, $id, $userID]);
+    $stmt->execute([$name, $price, $stock, $categoryID, $id, $userID]);
     respond(['ok' => true]);
 }
 
